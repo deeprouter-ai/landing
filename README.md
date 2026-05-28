@@ -19,18 +19,13 @@ python3 -m http.server 8080   # then open http://localhost:8080
 
 ## Deploy (GitHub Pages)
 
-Pushing to `main` deploys automatically via `.github/workflows/deploy.yml`
-(GitHub Actions → Pages). First-time setup:
+Pages is configured to **deploy from the `main` branch root** — every push to
+`main` republishes the site. No build step, no Actions workflow.
 
-1. Create the repo and push:
-   ```bash
-   git init && git add -A && git commit -m "Initial landing page"
-   git branch -M main
-   git remote add origin git@github.com:deeprouter-ai/landing.git
-   git push -u origin main
-   ```
-2. In the repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. The site publishes at `https://deeprouter-ai.github.io/landing/`.
+The site publishes at `https://deeprouter-ai.github.io/landing/`.
+
+To change the source: **Settings → Pages → Build and deployment → Source:
+Deploy from a branch → `main` / `(root)`**.
 
 ### Custom domain (optional)
 
