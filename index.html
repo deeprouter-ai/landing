@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeepRouter — One API for every model, intelligently routed. Built on AWS.</title>
+  <meta name="description" content="DeepRouter is an OpenAI-compatible, multi-tenant LLM gateway that routes each request to the best and cheapest capable model across AWS Bedrock, Anthropic, OpenAI, and 37+ providers." />
+  <meta name="theme-color" content="#F7F4ED" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="DeepRouter — One API for every model, intelligently routed" />
+  <meta property="og:description" content="OpenAI-compatible multi-tenant LLM gateway with content-aware model selection. AWS Bedrock as a first-class provider." />
+  <meta property="og:type" content="website" />
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F7F4ED',
+            soft: '#FCFBF8',
+            charcoal: '#1C1C1C',
+            muted: '#5F5F5D',
+            line: '#ECEAE4',
+            ai: '#2563FF',
+            stable: '#148F5F',
+            warn: '#C76812',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          maxWidth: { content: '1200px' },
+          borderRadius: { card: '12px', ctrl: '7px' },
+        },
+      },
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { background: #F7F4ED; color: #1C1C1C; -webkit-font-smoothing: antialiased; }
+    .btn-dark {
+      background: #1C1C1C; color: #FCFBF8;
+      box-shadow: rgba(255,255,255,.2) 0 .5px 0 0 inset, rgba(0,0,0,.2) 0 0 0 .5px inset, rgba(0,0,0,.05) 0 1px 2px 0;
+      transition: opacity .15s ease;
+    }
+    .btn-dark:hover { opacity: .85; }
+    .btn-ai {
+      background: #2563FF; color: #fff;
+      box-shadow: rgba(255,255,255,.18) 0 .5px 0 0 inset, rgba(0,0,0,.12) 0 1px 2px 0;
+      transition: opacity .15s ease;
+    }
+    .btn-ai:hover { opacity: .9; }
+    .btn-ghost { background: transparent; color: #1C1C1C; border: 1px solid rgba(28,28,28,.4); transition: opacity .15s ease; }
+    .btn-ghost:hover { opacity: .7; }
+    .card { background: #FCFBF8; border: 1px solid #ECEAE4; }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .hero-wash {
+      background:
+        radial-gradient(60% 50% at 15% 10%, rgba(37,99,255,.10), transparent 60%),
+        radial-gradient(50% 40% at 90% 0%, rgba(199,104,18,.07), transparent 60%);
+    }
+    .route-line { stroke: #2563FF; stroke-width: 2; fill: none; }
+    .fade-link { color: #5F5F5D; transition: color .15s ease; }
+    .fade-link:hover { color: #1C1C1C; }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- ============ NAV ============ -->
+  <header class="sticky top-0 z-50 backdrop-blur-sm bg-cream/80 border-b border-line">
+    <nav class="max-w-content mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2.5">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-[9px] bg-charcoal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="6" fill="#FCFBF8"/>
+            <path d="M7 12h7m0 0-3-3m3 3-3 3" stroke="#2563FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="17" cy="12" r="1.6" fill="#2563FF"/>
+          </svg>
+        </span>
+        <span class="text-[17px] font-600 font-semibold tracking-tight">DeepRouter</span>
+      </a>
+      <div class="hidden md:flex items-center gap-7 text-[14px]">
+        <a href="#how" class="fade-link">How it works</a>
+        <a href="#aws" class="fade-link">Built on AWS</a>
+        <a href="#features" class="fade-link">Features</a>
+        <a href="#providers" class="fade-link">Providers</a>
+        <a href="#opensource" class="fade-link">Open source</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="https://github.com/deeprouter-ai" target="_blank" rel="noopener" class="hidden sm:inline-flex items-center text-[14px] fade-link">GitHub</a>
+        <a href="#contact" class="btn-dark inline-flex items-center rounded-ctrl px-4 h-[38px] text-[14px] font-medium">Get in touch</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero-wash">
+      <div class="max-w-content mx-auto px-6 pt-20 pb-16 md:pt-28 md:pb-24 text-center">
+        <div class="inline-flex items-center gap-2 rounded-full border border-line bg-soft px-4 h-[30px] text-[13px] font-medium text-muted mb-7">
+          <span class="h-2 w-2 rounded-full bg-stable"></span>
+          Built on AWS · OpenAI-compatible · Open source
+        </div>
+        <h1 class="mx-auto max-w-4xl text-[40px] leading-[1.05] md:text-[60px] md:leading-[1.04] font-semibold tracking-tight">
+          One API for every model,<br class="hidden md:block" />
+          <span class="text-ai">intelligently routed.</span>
+        </h1>
+        <p class="mx-auto mt-6 max-w-2xl text-[17px] md:text-[19px] leading-relaxed text-muted">
+          DeepRouter is an OpenAI-compatible, multi-tenant LLM gateway that picks the
+          cheapest model capable of answering each request — across AWS Bedrock, Anthropic,
+          OpenAI, and 37+ providers — behind a single endpoint.
+        </p>
+        <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+          <a href="#contact" class="btn-ai inline-flex items-center rounded-ctrl px-6 h-[46px] text-[15px] font-semibold">Request access</a>
+          <a href="#how" class="btn-ghost inline-flex items-center rounded-ctrl px-6 h-[46px] text-[15px] font-medium">See how it works</a>
+        </div>
+
+        <!-- code sample -->
+        <div class="mx-auto mt-14 max-w-2xl text-left">
+          <div class="card rounded-card overflow-hidden">
+            <div class="flex items-center gap-2 px-4 h-10 border-b border-line">
+              <span class="h-3 w-3 rounded-full bg-line"></span>
+              <span class="h-3 w-3 rounded-full bg-line"></span>
+              <span class="h-3 w-3 rounded-full bg-line"></span>
+              <span class="ml-2 text-[12px] text-muted tnum">drop-in: change base_url, keep your OpenAI SDK</span>
+            </div>
+            <pre class="px-5 py-4 text-[13px] leading-relaxed overflow-x-auto"><code><span class="text-muted">from</span> openai <span class="text-muted">import</span> OpenAI
+
+client = OpenAI(
+    base_url=<span class="text-ai">"https://api.deeprouter.ai/v1"</span>,
+    api_key=<span class="text-ai">"dr_your_tenant_key"</span>,
+)
+
+client.chat.completions.create(
+    model=<span class="text-ai">"deeprouter-auto"</span>,   <span class="text-muted"># we pick the best + cheapest capable model</span>
+    messages=[{<span class="text-ai">"role"</span>: <span class="text-ai">"user"</span>, <span class="text-ai">"content"</span>: <span class="text-ai">"Refactor this function..."</span>}],
+)</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TRUST / STATS BAR ============ -->
+    <section class="border-y border-line bg-soft">
+      <div class="max-w-content mx-auto px-6 py-10 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+        <div>
+          <div class="text-[34px] font-semibold tnum">37+</div>
+          <div class="mt-1 text-[14px] text-muted">Upstream providers</div>
+        </div>
+        <div>
+          <div class="text-[34px] font-semibold tnum">&lt;10ms</div>
+          <div class="mt-1 text-[14px] text-muted">Routing overhead (p99)</div>
+        </div>
+        <div>
+          <div class="text-[34px] font-semibold tnum">1 API</div>
+          <div class="mt-1 text-[14px] text-muted">OpenAI · Claude · Gemini</div>
+        </div>
+        <div>
+          <div class="text-[34px] font-semibold tnum">100%</div>
+          <div class="mt-1 text-[14px] text-muted">Open source core</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HOW IT WORKS (two-layer routing) ============ -->
+    <section id="how" class="max-w-content mx-auto px-6 py-20 md:py-28">
+      <div class="max-w-2xl">
+        <p class="text-[13px] font-semibold uppercase tracking-wide text-ai">Two-layer routing</p>
+        <h2 class="mt-3 text-[32px] md:text-[40px] leading-tight font-semibold tracking-tight">
+          Model selection and channel routing, cleanly separated.
+        </h2>
+        <p class="mt-4 text-[17px] leading-relaxed text-muted">
+          A request comes in as <code class="text-charcoal">deeprouter-auto</code>. A content-aware
+          router decides <em>which model</em> should answer; the gateway then decides <em>which
+          API key</em> to use, with priority, weighting, health checks and retries.
+        </p>
+      </div>
+
+      <!-- diagram -->
+      <div class="mt-12 card rounded-card p-6 md:p-10">
+        <div class="grid md:grid-cols-3 gap-6 items-stretch">
+          <!-- layer 1 -->
+          <div class="rounded-card border border-line bg-cream p-6">
+            <div class="inline-flex items-center justify-center h-9 w-9 rounded-[9px] bg-ai/10 text-ai font-semibold mb-4">1</div>
+            <h3 class="text-[20px] font-semibold">Smart model routing</h3>
+            <p class="mt-2 text-[14px] leading-relaxed text-muted">
+              Reads the prompt — length, language, code/math/vision intent, tenant budget —
+              and returns the cheapest model that can do the job well, plus a fallback chain.
+            </p>
+            <p class="mt-4 text-[13px] text-muted tnum">prompt → <span class="text-charcoal">claude-haiku-4-5</span> (+ fallbacks)</p>
+          </div>
+          <!-- arrow node -->
+          <div class="flex flex-col items-center justify-center gap-3 py-4">
+            <svg width="120" height="56" viewBox="0 0 120 56" class="text-ai">
+              <path class="route-line" d="M2 28 H44" />
+              <path class="route-line" d="M76 28 H118 M118 28l-7-5 m7 5-7 5" />
+              <rect x="44" y="10" width="32" height="36" rx="9" fill="#1C1C1C"/>
+              <path d="M54 28h7m0 0-2.5-2.5M61 28l-2.5 2.5" stroke="#2563FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="text-[12px] text-muted text-center">localhost HTTP<br/>sidecar contract</span>
+          </div>
+          <!-- layer 2 -->
+          <div class="rounded-card border border-line bg-cream p-6">
+            <div class="inline-flex items-center justify-center h-9 w-9 rounded-[9px] bg-charcoal/[.06] text-charcoal font-semibold mb-4">2</div>
+            <h3 class="text-[20px] font-semibold">Channel routing</h3>
+            <p class="mt-2 text-[14px] leading-relaxed text-muted">
+              Given the model name, the gateway selects an upstream API key by priority and
+              weight, enforces quotas, converts protocols, and retries across keys on failure.
+            </p>
+            <p class="mt-4 text-[13px] text-muted tnum">model → <span class="text-charcoal">AWS Bedrock key</span> → response</p>
+          </div>
+        </div>
+        <p class="mt-6 text-[13px] text-muted">
+          If the router is unreachable, the gateway falls back to a safe default model and stays up — graceful degradation is a hard requirement.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ BUILT ON AWS ============ -->
+    <section id="aws" class="bg-charcoal text-soft">
+      <div class="max-w-content mx-auto px-6 py-20 md:py-28">
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+          <div>
+            <p class="text-[13px] font-semibold uppercase tracking-wide text-[#7CA0FF]">Built on AWS</p>
+            <h2 class="mt-3 text-[32px] md:text-[42px] leading-tight font-semibold tracking-tight">
+              AWS Bedrock as a first-class provider.
+            </h2>
+            <p class="mt-5 text-[16px] md:text-[17px] leading-relaxed text-soft/70">
+              DeepRouter treats Amazon Bedrock as a native upstream — Claude, Llama, Titan and
+              more — alongside direct providers. Deploy the gateway and its router sidecar on
+              AWS and route a tenant's traffic to Bedrock with per-key quotas, health checks and
+              automatic failover.
+            </p>
+            <ul class="mt-7 space-y-4">
+              <li class="flex gap-3">
+                <span class="mt-1 text-[#7CA0FF]">▸</span>
+                <span class="text-[15px] text-soft/85"><span class="text-soft font-medium">Bedrock-native relay</span> — calls Bedrock in its own wire format, then translates back to OpenAI/Anthropic shapes for the client.</span>
+              </li>
+              <li class="flex gap-3">
+                <span class="mt-1 text-[#7CA0FF]">▸</span>
+                <span class="text-[15px] text-soft/85"><span class="text-soft font-medium">Cost-aware routing</span> — the smart router can prefer Bedrock models when they are the cheapest capable option for a tenant.</span>
+              </li>
+              <li class="flex gap-3">
+                <span class="mt-1 text-[#7CA0FF]">▸</span>
+                <span class="text-[15px] text-soft/85"><span class="text-soft font-medium">Cloud-ready deployment</span> — single Go binary + sidecar, containerized, designed to run on AWS compute with Postgres and Redis.</span>
+              </li>
+            </ul>
+            <div class="mt-9">
+              <a href="#contact" class="btn-ai inline-flex items-center rounded-ctrl px-6 h-[46px] text-[15px] font-semibold">Talk about an AWS deployment</a>
+            </div>
+          </div>
+
+          <div class="rounded-card border border-white/10 bg-white/[.04] p-7">
+            <div class="text-[13px] uppercase tracking-wide text-soft/50 mb-5">Request flow on AWS</div>
+            <div class="space-y-3 text-[14px]">
+              <div class="flex items-center gap-3 rounded-ctrl border border-white/10 bg-white/[.03] px-4 py-3">
+                <span class="text-[#7CA0FF]">①</span><span class="text-soft/85">Client → <span class="text-soft">api.deeprouter.ai/v1</span></span>
+              </div>
+              <div class="pl-6 text-soft/40">↓</div>
+              <div class="flex items-center gap-3 rounded-ctrl border border-white/10 bg-white/[.03] px-4 py-3">
+                <span class="text-[#7CA0FF]">②</span><span class="text-soft/85">Smart router picks model + fallbacks</span>
+              </div>
+              <div class="pl-6 text-soft/40">↓</div>
+              <div class="flex items-center gap-3 rounded-ctrl border border-white/10 bg-white/[.03] px-4 py-3">
+                <span class="text-[#7CA0FF]">③</span><span class="text-soft/85">Gateway selects an <span class="text-soft">AWS Bedrock</span> key</span>
+              </div>
+              <div class="pl-6 text-soft/40">↓</div>
+              <div class="flex items-center gap-3 rounded-ctrl border border-[#7CA0FF]/30 bg-[#2563FF]/15 px-4 py-3">
+                <span class="text-[#7CA0FF]">④</span><span class="text-soft">Amazon Bedrock — Claude / Llama / Titan</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FEATURES ============ -->
+    <section id="features" class="max-w-content mx-auto px-6 py-20 md:py-28">
+      <div class="max-w-2xl">
+        <p class="text-[13px] font-semibold uppercase tracking-wide text-ai">What it does</p>
+        <h2 class="mt-3 text-[32px] md:text-[40px] leading-tight font-semibold tracking-tight">
+          Everything you need to put many models behind one door.
+        </h2>
+      </div>
+
+      <div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- card -->
+        <div class="card rounded-card p-6">
+          <div class="h-10 w-10 rounded-[9px] bg-ai/10 flex items-center justify-center mb-4">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M4 6h16M4 18h16"/></svg>
+          </div>
+          <h3 class="text-[18px] font-semibold">OpenAI-compatible API</h3>
+          <p class="mt-2 text-[14px] leading-relaxed text-muted">Drop-in <code class="text-charcoal">/v1/chat/completions</code>, <code class="text-charcoal">/v1/messages</code>, embeddings, images. Keep your existing SDK; just change the base URL.</p>
+        </div>
+
+        <div class="card rounded-card p-6">
+          <div class="h-10 w-10 rounded-[9px] bg-ai/10 flex items-center justify-center mb-4">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h6l2-4 2 8 2-4h6"/></svg>
+          </div>
+          <h3 class="text-[18px] font-semibold">Cross-protocol translation</h3>
+          <p class="mt-2 text-[14px] leading-relaxed text-muted">Call any model with one protocol. We translate OpenAI ↔ Anthropic Messages ↔ Gemini, including tool calls and streaming.</p>
+        </div>
+
+        <div class="card rounded-card p-6">
+          <div class="h-10 w-10 rounded-[9px] bg-ai/10 flex items-center justify-center mb-4">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4 7l8-5 8 5M4 17l8 5 8-5"/></svg>
+          </div>
+          <h3 class="text-[18px] font-semibold">Cost-aware model routing</h3>
+          <p class="mt-2 text-[14px] leading-relaxed text-muted">A content-aware router picks the cheapest model that can answer well — saving spend without sacrificing quality.</p>
+        </div>
+
+        <div class="card rounded-card p-6">
+          <div class="h-10 w-10 rounded-[9px] bg-ai/10 flex items-center justify-center mb-4">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 12h18M3 17h18"/><circle cx="7" cy="7" r="1.4" fill="#2563FF"/><circle cx="11" cy="12" r="1.4" fill="#2563FF"/><circle cx="9" cy="17" r="1.4" fill="#2563FF"/></svg>
+          </div>
+          <h3 class="text-[18px] font-semibold">Multi-tenant isolation</h3>
+          <p class="mt-2 text-[14px] leading-relaxed text-muted">Per-tenant keys, quotas (RPM / TPM / monthly cost), policies and audit logs. Isolate products and customers cleanly.</p>
+        </div>
+
+        <div class="card rounded-card p-6">
+          <div class="h-10 w-10 rounded-[9px] bg-ai/10 flex items-center justify-center mb-4">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4-3 7-7 9-4-2-7-5-7-9V7z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg>
+          </div>
+          <h3 class="text-[18px] font-semibold">Policy & safety middleware</h3>
+          <p class="mt-2 text-[14px] leading-relaxed text-muted">Per-tenant prompt injection, input/output filtering and a hard <code class="text-charcoal">kids_mode</code> for kid-safe products.</p>
+        </div>
+
+        <div class="card rounded-card p-6">
+          <div class="h-10 w-10 rounded-[9px] bg-ai/10 flex items-center justify-center mb-4">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6v12a2 2 0 002 2h12M8 14l3-3 2 2 4-5"/></svg>
+          </div>
+          <h3 class="text-[18px] font-semibold">Billing, metering & key pools</h3>
+          <p class="mt-2 text-[14px] leading-relaxed text-muted">Per-request usage webhooks, multi-key rotation with priority/weight, health-based failover and an embedded admin UI.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROVIDERS ============ -->
+    <section id="providers" class="bg-soft border-y border-line">
+      <div class="max-w-content mx-auto px-6 py-20 md:py-24">
+        <div class="text-center max-w-2xl mx-auto">
+          <p class="text-[13px] font-semibold uppercase tracking-wide text-ai">37+ providers</p>
+          <h2 class="mt-3 text-[32px] md:text-[40px] leading-tight font-semibold tracking-tight">
+            One key. Every major model.
+          </h2>
+          <p class="mt-4 text-[16px] leading-relaxed text-muted">
+            From AWS Bedrock and the global frontier labs to first-class support for Chinese
+            providers — switch models without re-integrating.
+          </p>
+        </div>
+        <div class="mt-12 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+          <div class="card rounded-card px-4 py-5 text-center text-[15px] font-medium ring-1 ring-ai/20">AWS Bedrock</div>
+          <div class="card rounded-card px-4 py-5 text-center text-[15px] font-medium">Anthropic Claude</div>
+          <div class="card rounded-card px-4 py-5 text-center text-[15px] font-medium">OpenAI</div>
+          <div class="card rounded-card px-4 py-5 text-center text-[15px] font-medium">Google Gemini</div>
+          <div class="card rounded-card px-4 py-5 text-center text-[15px] font-medium">DeepSeek</div>
+          <div class="card rounded-card px-4 py-5 text-center text-[15px] font-medium">Doubao 豆包</div>
+          <div class="card rounded-card px-4 py-5 text-center text-[15px] font-medium">Qwen 通义千问</div>
+          <div class="card rounded-card px-4 py-5 text-center text-[15px] font-medium">+ 30 more</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WHO IT'S FOR ============ -->
+    <section class="max-w-content mx-auto px-6 py-20 md:py-28">
+      <div class="max-w-2xl">
+        <p class="text-[13px] font-semibold uppercase tracking-wide text-ai">Who it's for</p>
+        <h2 class="mt-3 text-[32px] md:text-[40px] leading-tight font-semibold tracking-tight">
+          Built once, leveraged across products.
+        </h2>
+      </div>
+      <div class="mt-12 grid md:grid-cols-3 gap-5">
+        <div class="rounded-card border border-line p-7">
+          <h3 class="text-[19px] font-semibold">AI-native products</h3>
+          <p class="mt-2 text-[14px] leading-relaxed text-muted">Agentic coding tools and creative apps that need reliable, low-latency access to the best model for each task.</p>
+        </div>
+        <div class="rounded-card border border-line p-7">
+          <h3 class="text-[19px] font-semibold">EdTech & kid-safe platforms</h3>
+          <p class="mt-2 text-[14px] leading-relaxed text-muted">Hard content-safety guarantees per tenant, with metadata stripping and a locked kids mode for under-age users.</p>
+        </div>
+        <div class="rounded-card border border-line p-7">
+          <h3 class="text-[19px] font-semibold">Teams managing LLM spend</h3>
+          <p class="mt-2 text-[14px] leading-relaxed text-muted">Quotas, metering and cost-aware routing give finance-grade visibility and control over multi-provider usage.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ OPEN SOURCE ============ -->
+    <section id="opensource" class="bg-soft border-y border-line">
+      <div class="max-w-content mx-auto px-6 py-20 md:py-24">
+        <div class="grid md:grid-cols-[1.2fr_1fr] gap-10 items-center">
+          <div>
+            <p class="text-[13px] font-semibold uppercase tracking-wide text-ai">Open source</p>
+            <h2 class="mt-3 text-[32px] md:text-[40px] leading-tight font-semibold tracking-tight">
+              Auditable by design.
+            </h2>
+            <p class="mt-4 text-[16px] leading-relaxed text-muted">
+              The gateway core is open source under AGPL v3. Inspect the routing, the protocol
+              translation and the safety middleware — no black boxes between your prompt and the
+              provider. We run it as a hosted service so you don't have to.
+            </p>
+            <div class="mt-7 flex flex-wrap gap-3">
+              <a href="https://github.com/deeprouter-ai" target="_blank" rel="noopener" class="btn-dark inline-flex items-center rounded-ctrl px-5 h-[44px] text-[14px] font-medium gap-2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 00-3.64 22.42c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.79 2.73 1.27 3.4.97.1-.76.4-1.27.74-1.56-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 015.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0012 .5z"/></svg>
+                View on GitHub
+              </a>
+              <a href="#contact" class="btn-ghost inline-flex items-center rounded-ctrl px-5 h-[44px] text-[14px] font-medium">Hosted access</a>
+            </div>
+          </div>
+          <div class="card rounded-card p-6">
+            <div class="flex items-center justify-between py-3 border-b border-line">
+              <span class="text-[14px] text-muted">License</span><span class="text-[14px] font-medium">AGPL v3 (core)</span>
+            </div>
+            <div class="flex items-center justify-between py-3 border-b border-line">
+              <span class="text-[14px] text-muted">Language</span><span class="text-[14px] font-medium">Go + React</span>
+            </div>
+            <div class="flex items-center justify-between py-3 border-b border-line">
+              <span class="text-[14px] text-muted">Deploy</span><span class="text-[14px] font-medium">Docker · AWS-ready</span>
+            </div>
+            <div class="flex items-center justify-between py-3">
+              <span class="text-[14px] text-muted">Datastores</span><span class="text-[14px] font-medium">Postgres · Redis</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT / CTA ============ -->
+    <section id="contact" class="max-w-content mx-auto px-6 py-20 md:py-28">
+      <div class="rounded-card bg-charcoal text-soft px-6 py-14 md:px-16 md:py-20 text-center hero-wash">
+        <h2 class="mx-auto max-w-2xl text-[30px] md:text-[42px] leading-tight font-semibold tracking-tight">
+          Ready to route smarter?
+        </h2>
+        <p class="mx-auto mt-4 max-w-xl text-[16px] md:text-[17px] leading-relaxed text-soft/70">
+          We're onboarding early tenants and partners. Tell us what you're building and we'll set you up with an endpoint.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a href="mailto:hello@deeprouter.ai" class="btn-ai inline-flex items-center rounded-ctrl px-6 h-[48px] text-[15px] font-semibold">hello@deeprouter.ai</a>
+          <a href="https://github.com/deeprouter-ai" target="_blank" rel="noopener" class="inline-flex items-center rounded-ctrl px-6 h-[48px] text-[15px] font-medium border border-white/25 text-soft hover:opacity-80 transition">GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="border-t border-line">
+    <div class="max-w-content mx-auto px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex h-7 w-7 items-center justify-center rounded-[8px] bg-charcoal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="6" fill="#FCFBF8"/>
+            <path d="M7 12h7m0 0-3-3m3 3-3 3" stroke="#2563FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="text-[15px] font-semibold">DeepRouter</span>
+      </div>
+      <p class="text-[13px] text-muted text-center">One API for every model, intelligently routed. Built on AWS.</p>
+      <div class="flex items-center gap-5 text-[13px]">
+        <a href="https://github.com/deeprouter-ai" target="_blank" rel="noopener" class="fade-link">GitHub</a>
+        <a href="mailto:hello@deeprouter.ai" class="fade-link">Contact</a>
+      </div>
+    </div>
+    <div class="max-w-content mx-auto px-6 pb-8">
+      <p class="text-[12px] text-muted/70">© <span id="yr"></span> DeepRouter. Independent product. "Amazon Web Services", "AWS", and "Amazon Bedrock" are trademarks of Amazon.com, Inc. or its affiliates.</p>
+    </div>
+  </footer>
+
+  <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>
