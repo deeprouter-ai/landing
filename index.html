@@ -11,8 +11,11 @@
   <meta property="og:title" content="DeepRouter — One API for every model, intelligently routed" />
   <meta property="og:description" content="OpenAI-compatible multi-tenant LLM gateway with content-aware model selection. AWS Bedrock as a first-class provider." />
   <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/logo.png" />
 
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="assets/logo-icon.png" />
+  <link rel="apple-touch-icon" href="assets/logo-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -75,15 +78,8 @@
   <!-- ============ NAV ============ -->
   <header class="sticky top-0 z-50 backdrop-blur-sm bg-cream/80 border-b border-line">
     <nav class="max-w-content mx-auto px-6 h-16 flex items-center justify-between">
-      <a href="#top" class="flex items-center gap-2.5">
-        <span class="inline-flex h-8 w-8 items-center justify-center rounded-[9px] bg-charcoal">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <rect x="2.5" y="2.5" width="19" height="19" rx="6" fill="#FCFBF8"/>
-            <path d="M7 12h7m0 0-3-3m3 3-3 3" stroke="#2563FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="17" cy="12" r="1.6" fill="#2563FF"/>
-          </svg>
-        </span>
-        <span class="text-[17px] font-600 font-semibold tracking-tight">DeepRouter</span>
+      <a href="#top" class="flex items-center" aria-label="DeepRouter home">
+        <img src="assets/logo.png" alt="DeepRouter" class="h-8 w-auto" />
       </a>
       <div class="hidden md:flex items-center gap-7 text-[14px]">
         <a href="#how" class="fade-link">How it works</a>
@@ -134,7 +130,7 @@
             <pre class="px-5 py-4 text-[13px] leading-relaxed overflow-x-auto"><code><span class="text-muted">from</span> openai <span class="text-muted">import</span> OpenAI
 
 client = OpenAI(
-    base_url=<span class="text-ai">"https://api.deeprouter.ai/v1"</span>,
+    base_url=<span class="text-ai">"https://api.deeprouter.co/v1"</span>,
     api_key=<span class="text-ai">"dr_your_tenant_key"</span>,
 )
 
@@ -261,7 +257,7 @@ client.chat.completions.create(
             <div class="text-[13px] uppercase tracking-wide text-soft/50 mb-5">Request flow on AWS</div>
             <div class="space-y-3 text-[14px]">
               <div class="flex items-center gap-3 rounded-ctrl border border-white/10 bg-white/[.03] px-4 py-3">
-                <span class="text-[#7CA0FF]">①</span><span class="text-soft/85">Client → <span class="text-soft">api.deeprouter.ai/v1</span></span>
+                <span class="text-[#7CA0FF]">①</span><span class="text-soft/85">Client → <span class="text-soft">api.deeprouter.co/v1</span></span>
               </div>
               <div class="pl-6 text-soft/40">↓</div>
               <div class="flex items-center gap-3 rounded-ctrl border border-white/10 bg-white/[.03] px-4 py-3">
@@ -442,7 +438,7 @@ client.chat.completions.create(
           We're onboarding early tenants and partners. Tell us what you're building and we'll set you up with an endpoint.
         </p>
         <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <a href="mailto:hello@deeprouter.ai" class="btn-ai inline-flex items-center rounded-ctrl px-6 h-[48px] text-[15px] font-semibold">hello@deeprouter.ai</a>
+          <a href="mailto:hello@deeprouter.co" class="btn-ai inline-flex items-center rounded-ctrl px-6 h-[48px] text-[15px] font-semibold">hello@deeprouter.co</a>
           <a href="https://github.com/deeprouter-ai" target="_blank" rel="noopener" class="inline-flex items-center rounded-ctrl px-6 h-[48px] text-[15px] font-medium border border-white/25 text-soft hover:opacity-80 transition">GitHub</a>
         </div>
       </div>
@@ -452,19 +448,13 @@ client.chat.completions.create(
   <!-- ============ FOOTER ============ -->
   <footer class="border-t border-line">
     <div class="max-w-content mx-auto px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-4">
-      <div class="flex items-center gap-2.5">
-        <span class="inline-flex h-7 w-7 items-center justify-center rounded-[8px] bg-charcoal">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <rect x="2.5" y="2.5" width="19" height="19" rx="6" fill="#FCFBF8"/>
-            <path d="M7 12h7m0 0-3-3m3 3-3 3" stroke="#2563FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </span>
-        <span class="text-[15px] font-semibold">DeepRouter</span>
+      <div class="flex items-center">
+        <img src="assets/logo.png" alt="DeepRouter" class="h-7 w-auto" />
       </div>
       <p class="text-[13px] text-muted text-center">One API for every model, intelligently routed. Built on AWS.</p>
       <div class="flex items-center gap-5 text-[13px]">
         <a href="https://github.com/deeprouter-ai" target="_blank" rel="noopener" class="fade-link">GitHub</a>
-        <a href="mailto:hello@deeprouter.ai" class="fade-link">Contact</a>
+        <a href="mailto:hello@deeprouter.co" class="fade-link">Contact</a>
       </div>
     </div>
     <div class="max-w-content mx-auto px-6 pb-8">
